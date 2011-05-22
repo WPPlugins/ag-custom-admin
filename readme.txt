@@ -4,14 +4,13 @@ Donate link: http://wordpress.argonius.com/donate
 Tags: admin, customize, hide, change admin
 Requires at least: 3.0
 Tested up to: 3.1.2
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 
-Hide or change items in admin panel. Customize buttons from admin menu.
+Hide or change items in admin panel. Customize buttons from admin menu. Colorize admin and login page with custom colors.
 
 == Description ==
-With this plugin You can hide or change unwanted items in admin and login pages. 
-For example, You can easily change header or footer text, remove unwanted options like Screen options, Help options or Favorites dropdown menu.
-You can also completely change or hide buttons from admin menu, or add new customized buttons.
+With this plugin you can hide or change unwanted items in admin and login pages (like admin bar or footer text, remove Screen options, Help options or Favorites dropdown menu etc).
+You can also completely change or hide buttons from admin menu, or add new customized buttons. With Colorizer you can completely customize background and text colors in admin and login page.
 
 Here is the list of options:
 
@@ -51,6 +50,10 @@ Here is the list of options:
 	- Rename menu and submenu items
 	- Remove menu and submenu items
 	- Add new buttons with custom links
+	- Remove icons from admin menu buttons
+	
+	Colorizer
+	- Change background and text colors in admin and login page
 
 
 For more information about the plugin please see: http://wordpress.argonius.com/ag-custom-admin
@@ -66,13 +69,26 @@ For more information about the plugin please see: http://wordpress.argonius.com/
 = My text is not in the right place. How to fix it? =
 It is possible that WordPress usually wraps that text with some HTML tags. In that case use one of HTML tags to surround your text, e.g. &lt;h1&gt;My text&lt;/h1&gt;, or other (a, p, h2, h3..  etc.)
 
+= Plugin does not work after upgrading to new version. =
+Try to clear browser's cache, and reload page.
+
+= I see only blank page. What to do? =
+First, try to clear browser's cache. If this does not work, try to find javaScript error in browser's console and post it to plugin's support page. If you want to deactivate plugin, but you can't access admin panel, turn of JavaScript in your browser and than log in admin and deactivate plugin (This works only for administrator).
+
 == Screenshots ==
 
 1. Text in header or footer could be customized.
 2. Login page top bar could be changer or removed. Custom login photo could be added.
 3. Admin menu is completely customizable. You can rename or remove items in menu and submenu, or add brand new buttons with custom links.
+4. Add custom background and text colors in admin and login pages.
 
 == Changelog ==
+
+= 1.2.2 =
+* Added Colorizer for changing colors in admin and login panel
+* Added option for excluding admin from settings.
+* Fixed bug for slow computers: Default settings are visible few moments before applying custom settings.
+* Added option for removing icons from admin menu buttons
 
 = 1.2.1 =
 * Improved accessibility
@@ -103,6 +119,9 @@ It is possible that WordPress usually wraps that text with some HTML tags. In th
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Added demo Colorizer for adding custom colors in admin and login pages. Fixed bug for slow computers, default settings should not be visible before custom settings. Added support for excluding administrator from settings. Added option for removing icons from admin menu buttons.
 
 = 1.2.1 =
 This is minor upgrade from 1.2 to 1.2.1 version. Mostly it is based on optimization for screen readers and improving accessibility. You definitly need to upgrade this plugin if you have version older than 1.2.
