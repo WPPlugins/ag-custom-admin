@@ -4,7 +4,7 @@ Plugin Name: AG Custom Admin
 Plugin URI: http://wordpress.org/extend/plugins/ag-custom-admin
 Description: Hide or change items in admin panel. Customize buttons from admin menu. Colorize admin and login page with custom colors.
 Author: Argonius
-Version: 1.2.4
+Version: 1.2.5
 Author URI: http://wordpress.argonius.com/ag-custom-admin
 
 	Copyright 2011. Argonius (email : info@argonius.com)
@@ -27,6 +27,7 @@ $agca = new AGCA();
 
 class AGCA{
 	private $colorizer="";	
+	private $active_plugin;
 	public function __construct()
 	{			
 		
@@ -42,8 +43,8 @@ class AGCA{
 	//	add_action('admin_menu', array(&$this,'agca_get_styles'));
 	//	add_action('login_head', array(&$this,'agca_get_styles'));
 	
-		/*Initialize properties*/
-		$this->colorizer = $this->jsonMenuArray(get_option('ag_colorizer_json'),'colorizer');
+		/*Initialize properties*/		
+		$this->colorizer = $this->jsonMenuArray(get_option('ag_colorizer_json'),'colorizer');		
 	}
 	// Add donate and support information
 	function jk_filter_plugin_links($links, $file)
@@ -56,6 +57,18 @@ class AGCA{
 		}
 		return $links;
 	}
+	function check_active_plugin(){
+		
+		$ozh = false;			
+			
+		if (is_plugin_active('ozh-admin-drop-down-menu/wp_ozh_adminmenu.php')) {		
+			$ozh = true;
+		}		
+		
+		$this->active_plugin = array(
+			"ozh" => $ozh
+		);
+	}
 	function agca_get_includes() {
 		?>			
 			<link rel="stylesheet" type="text/css" href="<?php echo trailingslashit(plugins_url(basename(dirname(__FILE__)))); ?>style/ag_style.css" />
@@ -66,7 +79,7 @@ class AGCA{
 	
 	function reloadScript(){
 			?>
-			<script type="text/javascript" src="<?php echo get_settings('home'); ?>/wp-includes/js/jquery/jquery.js"></script>	
+			<script type="text/javascript" src="<?php echo get_bloginfo('wpurl'); ?>/wp-includes/js/jquery/jquery.js"></script>	
 			<?php
 			
 	}
@@ -289,13 +302,35 @@ class AGCA{
 <script type="text/javascript">
 document.write('<style type="text/css">html{visibility:hidden;}</style>');
 var wpversion = "<?php echo $wpversion; ?>";
+var agca_version = "1.2.5";
+var errors = false;
 
   /* <![CDATA[ */
 jQuery(document).ready(function() {	
+
 try
-  {
+  {  
+				
+				<?php /*CHECK OTHER PLUGNS*/	
+					$this->check_active_plugin(); 
+					
+					if($this->active_plugin["ozh"]){
+						?> 
+							jQuery('ul#adminmenu').css('display','none'); 
+							jQuery('#footer-ozh-oam').css('display','none');	
+							jQuery('#ag_main_menu li').each(function(){
+								if(jQuery(this).text() == "Admin Menu"){
+									jQuery(this).hide();
+								}
+							});							
+						<?php
+					}
+				?>
+		
+
 				//get saved onfigurations	
 					<?php	$checkboxes = $this->jsonMenuArray(get_option('ag_edit_adminmenu_json'),'0');	?>
+
 					var checkboxes = <?php echo "[".$checkboxes."]"; ?>;
 
 					<?php	$textboxes = $this->jsonMenuArray(get_option('ag_edit_adminmenu_json'),'1');	?>
@@ -335,21 +370,19 @@ try
 					<?php if(get_option('agca_header_logo')==true){ ?>
 							jQuery("#wphead #header-logo").css("display","none");
 					<?php } ?>
-					<?php if(get_option('agca_header_logo_custom')!=""){ ?>							
-							jQuery("#wphead img#header-logo").attr('src','');	
-							jQuery("#wphead img#header-logo").hide();
-							var img_url = '<?php echo get_option('agca_header_logo_custom'); ?>'
-							var img = jQuery("#wphead img#header-logo").attr('src', img_url).load(function() {
-								 if (!this.complete || typeof this.naturalWidth == "undefined" || this.naturalWidth == 0) {									
-								 } else {	
-									jQuery(this).removeAttr('width');
-									jQuery(this).removeAttr('height');								
-									jQuery("#wphead img#header-logo").attr('width',this.width);			
-									jQuery("#wphead img#header-logo").attr('height',this.height);	
-									jQuery("#wphead").css('height', (14 + this.height)+'px');
-									jQuery("#wphead img#header-logo").show();
-								 }
-							  });
+					<?php if(get_option('agca_header_logo_custom')!=""){ ?>								  
+							jQuery("#wphead img#header-logo").attr('src','');
+							jQuery("#wphead img#header-logo").hide(); 							
+							var img_url = '<?php echo get_option('agca_header_logo_custom'); ?>';							
+							advanced_url = img_url+ "?" + new Date().getTime();
+							image = jQuery("<img />").attr("src",advanced_url);								
+							jQuery(image).load(function() {	
+								jQuery("#wphead img#header-logo").attr('src', advanced_url);
+								jQuery("#wphead img#header-logo").attr('width',this.width);			
+								jQuery("#wphead img#header-logo").attr('height',this.height);	
+								jQuery("#wphead").css('height', (14 + this.height)+'px');
+								jQuery("#wphead img#header-logo").show();										
+							});	
 
 					<?php } ?>					
 					<?php if(get_option('agca_site_heading')==true){ ?>
@@ -508,8 +541,8 @@ try
 						}else{
 							?>jQuery("#dashboard_secondary").css("display","block");<?php
 						}
-					?>
-					
+					?>				
+			
 					
 					<?php /*ADMIN MENU*/ ?>							
 								
@@ -611,9 +644,6 @@ try
 							jQuery("#adminmenu").removeClass("noclass");
 					<?php } ?>				
 					
-					
-					/*Add user buttons*/	
-					jQuery('#ag_add_adminmenu').append(buttonsJq);
 					reloadRemoveButtonEvents();					
 				
 					
@@ -634,11 +664,20 @@ try
 					<?php } ?>
 					<?php //COLORIZER END ?>				
 <?php } //end of apply for any user except admin ?>		
- }catch(err){
-	alert("ADMIN ERROR: " + err);
- }				
+/*Add user buttons*/	
+jQuery('#ag_add_adminmenu').append(buttonsJq); 
+ }catch(err){	
+	errors = "AGCA - ADMIN ERROR: " + err.name + " / " + err.message;
+	alert(errors);		
+ }finally{
+	jQuery('html').css('visibility','visible');	
+	if(errors){
+		jQuery("#agca_form").html('<div style="height:500px"><p style="color:red"><strong>WARNING:</strong> AG Custom Admin stops its execution because of an error. Please resolve this error before continue: <br /><br /><strong>' + errors + '</strong></p></div>');
+	}	
+ }  
  });
- /* ]]> */
+ /* ]]> */ 
+
 </script>
 		<style type="text/css">
 			.underline_text{
@@ -648,13 +687,6 @@ try
 				width:300px;
 			}
 		</style>
-<?php //unhide after everything is loaded ?>
-<script type="text/javascript">       
-            jQuery(document).ready(function() {	
-				jQuery('html').css('visibility','visible');		
-
-			});
-</script>
 	<?php 	
 	}
 	
@@ -667,30 +699,31 @@ try
 		
 	     <script type="text/javascript">
 		 document.write('<style type="text/css">html{display:none;}</style>');
-		 var wpversion = "<?php echo $wpversion; ?>";
+		 var agca_version = "1.2.5";
+		 var wpversion = "<?php echo $wpversion; ?>";		
         /* <![CDATA[ */
             jQuery(document).ready(function() {			
-				try{
+				try{ 
 					<?php if(get_option('agca_login_banner')==true){ ?>
 							jQuery("#backtoblog").css("display","none");
 					<?php } ?>	
 					<?php if(get_option('agca_login_banner_text')==true){ ?>
 							jQuery("#backtoblog").html('<?php echo get_option('agca_login_banner_text'); ?>');
 					<?php } ?>
-					<?php if(get_option('agca_login_photo_url')==true){ ?>						
-							var $url = "url(" + "<?php echo get_option('agca_login_photo_url'); ?>" + ")";
+					<?php if(get_option('agca_login_photo_url')==true){ ?>								
+							advanced_url = "<?php echo get_option('agca_login_photo_url'); ?>" + "?" + new Date().getTime();
+							var $url = "url(" + advanced_url + ")";
 							jQuery("#login h1 a").css("background-image",$url);	
 							jQuery("#login h1 a").hide();
-							var image = new Image();
-							jQuery(image).attr('src',"<?php echo get_option('agca_login_photo_url'); ?>").load(function() {
+							image = jQuery("<img />").attr("src",advanced_url);	
+							jQuery(image).load(function() {
 								var originalWidth = 326;
 								var widthDiff = this.width - originalWidth; 
 								jQuery("#login h1 a").height(this.height);
 								jQuery("#login h1 a").width(this.width);
 								jQuery("#login h1 a").css('margin-left',-(widthDiff/2)+"px");
 								jQuery("#login h1 a").show();
-								
-							});							
+							});												
 					<?php } ?>
 					<?php if(get_option('agca_login_photo_href')==true){ ?>						
 							var $href = "<?php echo get_option('agca_login_photo_href'); ?>";
@@ -726,17 +759,15 @@ try
 								<?php
 							}							
 					 } ?>
-					<?php //COLORIZER END ?>
-					
-					<?php //unhide after everything is loaded ?>     
-					jQuery(document).ready(function() {
-						jQuery('html').show();
-						jQuery('html').css("display","block");
-					});
-					<?php //unhide after everything is loaded ?> 	
-			 }catch(err){
-				alert("LOGIN ERROR: " + err);
-			 }	
+					<?php //COLORIZER END ?>			
+			 }catch(err){				
+				alert("AGCA - LOGIN ERROR: " + err.name + " / " + err.message);							
+			 }finally{						
+						jQuery(document).ready(function() {
+							jQuery('html').show();
+							jQuery('html').css("display","block");
+						});										
+			 }
             });
         /* ]]> */
         </script>
@@ -755,7 +786,7 @@ try
 			<script type="text/javascript" src="<?php echo trailingslashit(plugins_url(basename(dirname(__FILE__)))); ?>script/agca_farbtastic.js"></script>	
 		<?php //includes ?>		
 		<div class="wrap">
-			<h1 style="color:green">AG Custom Admin Settings <span style="font-size:15px;">(v1.2.4)</span></h1>						
+			<h1 style="color:green">AG Custom Admin Settings <span style="font-size:15px;">(v1.2.5)</span></h1>						
 										<div id="agca_news">&nbsp;</div><br />								
 			<form method="post" id="agca_form" action="options.php">
 				<?php settings_fields( 'agca-options-group' ); ?>
