@@ -161,7 +161,7 @@ function createEditMenuPageV32(checkboxes,textboxes){
 function showHideSection(text) {	
 	switch(text)
 	{
-		case 'Admin Bar': jQuery('#section_admin_bar').show(); jQuery('#section_admin_bar .section_title').trigger('focus');							
+		case 'Admin Bar': jQuery('#section_admin_bar').show(); jQuery('#section_admin_bar .section_title').trigger('focus');						
 			break;
 		case 'Admin Footer': jQuery('#section_admin_footer').show(); jQuery('#section_admin_footer .section_title').trigger('focus');
 			break;
@@ -187,12 +187,13 @@ function hideAllSections(){
 		jQuery(this).hide();
 	});
 }
-
 function reloadRemoveButtonEvents(){
-		jQuery('a.button_remove').click(function(){
+}
+jQuery(document).ready(function(){	
+	jQuery('a.button_remove').live("click", function(){
 			jQuery(this).parent().parent().remove();
 		});		
-		jQuery('a.button_edit').click(function(){			
+		jQuery('a.button_edit').live("click", function(){			
 			if(editingButtonNow == false){				
 				var name = jQuery(this).parent().find('button').text();
 				var url = jQuery(this).parent().find('button').attr('title');
@@ -201,7 +202,7 @@ function reloadRemoveButtonEvents(){
 				reloadRemoveButtonEvents();
 			}		
 		});/*Save editing changes*/
-		jQuery('#ag_add_adminmenu_button_edit').click(function(){			
+		jQuery('#ag_add_adminmenu_button_edit').live("click", function(){			
 			//alert(jQuery(this).parent().html());			
 			var name = jQuery('#ag_add_adminmenu_name_edit').val();
 			var url = jQuery('#ag_add_adminmenu_url_edit').val();
@@ -222,7 +223,7 @@ function reloadRemoveButtonEvents(){
 			});
 			editingButtonNow = false;
 		});
-};	
+});		
 
 jQuery(document).ready(function(){	
 	/*Add click handler on main buttons*/
