@@ -4,7 +4,7 @@ Plugin Name: AG Custom Admin
 Plugin URI: http://wordpress.org/extend/plugins/ag-custom-admin
 Description: Hide or change items in admin panel. Customize buttons from admin menu. Colorize admin and login page with custom colors.
 Author: Argonius
-Version: 1.2.5.1
+Version: 1.2.5.2
 Author URI: http://wordpress.argonius.com/ag-custom-admin
 
 	Copyright 2011. Argonius (email : info@argonius.com)
@@ -125,7 +125,12 @@ class AGCA{
 		register_setting( 'agca-options-group', 'agca_dashboard_widget_rn' );	
 		register_setting( 'agca-options-group', 'agca_dashboard_widget_rd' );	
 		register_setting( 'agca-options-group', 'agca_dashboard_widget_primary' );	
-		register_setting( 'agca-options-group', 'agca_dashboard_widget_secondary' );			
+		register_setting( 'agca-options-group', 'agca_dashboard_widget_secondary' );	
+
+		//WP3.3
+		register_setting( 'agca-options-group', 'agca_admin_bar_comments' );
+		register_setting( 'agca-options-group', 'agca_admin_bar_new_content' );
+
 
 		/*Admin menu*/
 		register_setting( 'agca-options-group', 'agca_admin_menu_turnonoff' );	
@@ -182,6 +187,10 @@ class AGCA{
 		delete_option(  'agca_dashboard_widget_rd' );	
 		delete_option(  'agca_dashboard_widget_primary' );	
 		delete_option(  'agca_dashboard_widget_secondary' );
+		
+		//WP3.3
+		delete_option( 'agca_admin_bar_comments' );
+		delete_option( 'agca_admin_bar_new_content' );
 
 		/*Admin menu*/
 		delete_option(  'agca_admin_menu_turnonoff' );
@@ -302,7 +311,7 @@ class AGCA{
 <script type="text/javascript">
 document.write('<style type="text/css">html{visibility:hidden;}</style>');
 var wpversion = "<?php echo $wpversion; ?>";
-var agca_version = "1.2.5.1";
+var agca_version = "1.2.5.2";
 var errors = false;
 
   /* <![CDATA[ */
@@ -369,8 +378,13 @@ try
 					<?php } ?>	
 					<?php if(get_option('agca_header_logo')==true){ ?>
 							jQuery("#wphead #header-logo").css("display","none");
+							if(wpversion=="3.3"){
+								jQuery("ul#wp-admin-bar-root-default li#wp-admin-bar-wp-logo").css("display","none");
+							}
 					<?php } ?>
-					<?php if(get_option('agca_header_logo_custom')!=""){ ?>								  
+					<?php if(get_option('agca_header_logo_custom')!=""){ ?>	
+					
+							<?php if($wpversion < 3.3 ){ ?>
 							jQuery("#wphead img#header-logo").attr('src','');
 							jQuery("#wphead img#header-logo").hide(); 							
 							var img_url = '<?php echo get_option('agca_header_logo_custom'); ?>';							
@@ -383,6 +397,20 @@ try
 								jQuery("#wphead").css('height', (14 + this.height)+'px');
 								jQuery("#wphead img#header-logo").show();										
 							});	
+							<?php } else {?>	
+								var img_url = '<?php echo get_option('agca_header_logo_custom'); ?>';							
+								//advanced_url = img_url+ "?" + new Date().getTime();
+								advanced_url = img_url;
+								image = jQuery("<img />").attr("src",advanced_url);								
+								jQuery(image).load(function() {	
+									/*jQuery("#wphead img#header-logo").attr('src', advanced_url);
+									jQuery("#wphead img#header-logo").attr('width',this.width);			
+									jQuery("#wphead img#header-logo").attr('height',this.height);	
+									jQuery("#wphead").css('height', (14 + this.height)+'px');
+									jQuery("#wphead img#header-logo").show();*/
+									jQuery("#wpbody-content").prepend(image);
+								});
+							<?php } ?>
 
 					<?php } ?>					
 					<?php if(get_option('agca_site_heading')==true){ ?>
@@ -395,6 +423,16 @@ try
 								jQuery("#wp-admin-bar-site-name a:first").html('<?php echo get_option('agca_custom_site_heading'); ?>');
 							}
 					<?php } ?>	
+					
+					<?php if($wpversion >="3.3"){ ?>
+							<?php if(get_option('agca_admin_bar_comments')!=""){  ?>
+								jQuery("ul#wp-admin-bar-root-default li#wp-admin-bar-comments").css("display","none");
+							<?php } ?>
+							<?php if(get_option('agca_admin_bar_new_content')!=""){  ?>
+								jQuery("ul#wp-admin-bar-root-default li#wp-admin-bar-new-content").css("display","none");
+							<?php } ?>
+					<?php } ?>
+					
 					<?php if(get_option('agca_update_bar')==true){ ?>
 							jQuery("#update-nag").css("display","none");
 							jQuery(".update-nag").css("display","none");							
@@ -457,7 +495,11 @@ try
 							<?php //code for wp version >= 3.2 ?>
 							<?php if($wpversion >= 3.2 ){ ?>
 								jQuery("#user_info #user_info_links a:eq(1)").text("<?php echo get_option('agca_logout'); ?>");
-							<?php }else{ ?>
+						    <?php }
+								if($wpversion >= 3.3 ){ ?>
+								jQuery("ul#wp-admin-bar-user-actions li#wp-admin-bar-logout a").text("<?php echo get_option('agca_logout'); ?>");
+							<?php }
+								if($wpversion < 3.2){ ?>
 							<?php //code for wp version < 3.2 ?>
 								jQuery("#user_info a:eq(1)").text("<?php echo get_option('agca_logout'); ?>");
 							<?php } ?>
@@ -465,6 +507,10 @@ try
 					<?php if(get_option('agca_remove_your_profile')==true){ ?>						
 							<?php if($wpversion >= 3.2 ){ ?>
 								jQuery("#user_info #user_info_links li:eq(0)").remove();
+							<?php }?>
+							<?php if($wpversion >= 3.3 ){ ?>
+								jQuery("ul#wp-admin-bar-user-actions li#wp-admin-bar-edit-profile").css("visibility","hidden");
+								jQuery("ul#wp-admin-bar-user-actions li#wp-admin-bar-edit-profile").css("height","10px");
 							<?php }?>
 					<?php } ?>						
 					<?php if(get_option('agca_logout_only')==true){ ?>	
@@ -476,8 +522,12 @@ try
 								<?php } ?>
 								var logoutLink = jQuery("#user_info a:nth-child(2)").attr("href");						
 								jQuery("#user_info").html("<a href=\""+logoutLink+"\" title=\"Log Out\">"+logoutText+"</a>");
-							<?php }else{ ?>
-							<?php //code for wp version < 3.2 ?>
+							<?php } ?>
+							<?php if($wpversion >= 3.3 ){ ?>
+									var logout_content = jQuery("li#wp-admin-bar-logout").html();
+									jQuery("ul#wp-admin-bar-top-secondary").html('<li id="wp-admin-bar-logout">'+ logout_content +'</li>');
+							<?php } ?>
+							<?php if($wpversion < 3.2){ ?>
 								var logoutText = jQuery("#user_info a:nth-child(2)").text();
 								var logoutLink = jQuery("#user_info a:nth-child(2)").attr("href");						
 								jQuery("#user_info").html("<a href=\""+logoutLink+"\" title=\"Log Out\">"+logoutText+"</a>");
@@ -727,7 +777,7 @@ jQuery('#ag_add_adminmenu').append(buttonsJq);
 		
 	     <script type="text/javascript">
 		 document.write('<style type="text/css">html{display:none;}</style>');
-		 var agca_version = "1.2.5.1";
+		 var agca_version = "1.2.5.2";
 		 var wpversion = "<?php echo $wpversion; ?>";		
         /* <![CDATA[ */
             jQuery(document).ready(function() {			
@@ -814,16 +864,16 @@ jQuery('#ag_add_adminmenu').append(buttonsJq);
 			<script type="text/javascript" src="<?php echo trailingslashit(plugins_url(basename(dirname(__FILE__)))); ?>script/agca_farbtastic.js"></script>	
 		<?php //includes ?>		
 		<div class="wrap">
-			<h1 style="color:green">AG Custom Admin Settings <span style="font-size:15px;">(v1.2.5.1)</span></h1>						
+			<h1 style="color:green">AG Custom Admin Settings <span style="font-size:15px;">(v1.2.5.2)</span></h1>						
 										<div id="agca_news">&nbsp;</div><br />								
 			<form method="post" id="agca_form" action="options.php">
 				<?php settings_fields( 'agca-options-group' ); ?>
 			<table>
 				<tr valign="center" >
 								<th scope="row">
-									<label title="If checked, all users will be affected with these changes, except admin. Not checked = appy for all" for="agca_role_allbutadmin">Do not apply these settings for Admin&nbsp;&nbsp;</label>
+									<label title="If checked, all users will be affected with these changes, except admin. Not checked = apply for all" for="agca_role_allbutadmin">Do not apply these settings for Admin&nbsp;&nbsp;</label>
 								</th>
-								<td><input title="If checked, all users will be affected with these changes, except admin. Not checked = appy for all" type="checkbox" name="agca_role_allbutadmin" value="true" <?php if (get_option('agca_role_allbutadmin')==true) echo 'checked="checked" '; echo get_option('agca_role_allbutadmin'); ?> />								
+								<td><input title="If checked, all users will be affected with these changes, except admin. Not checked = apply for all" type="checkbox" name="agca_role_allbutadmin" value="true" <?php if (get_option('agca_role_allbutadmin')==true) echo 'checked="checked" '; echo get_option('agca_role_allbutadmin'); ?> />								
 								</td>
 				</tr> 
 			</table>
@@ -894,6 +944,25 @@ jQuery('#ag_add_adminmenu').append(buttonsJq);
 									<input title="Small Wordpress logo in admin top bar" type="checkbox" name="agca_header_logo" value="true" <?php if (get_option('agca_header_logo')==true) echo 'checked="checked" '; ?> />
 								</td>
 							</tr> 
+							<?php if($wpversion>=3.3){?>							
+							<tr valign="center">
+								<th >
+									<label title="Removes comments block from admin bar" for="agca_admin_bar_comments">Hide admin bar comments</label>
+								</th>
+								<td>					
+									<input title="Removes comments block from admin bar" type="checkbox" name="agca_admin_bar_comments" value="true" <?php if (get_option('agca_admin_bar_comments')==true) echo 'checked="checked" '; ?> />
+								</td>
+							</tr> 
+							<tr valign="center">
+								<th >
+									<label title="Removes 'New' block with its contents from admin bar" for="agca_admin_bar_new_content">Hide admin bar new content</label>
+								</th>
+								<td>					
+									<input title="Removes 'New' block with its contents from admin bar" type="checkbox" name="agca_admin_bar_new_content" value="true" <?php if (get_option('agca_admin_bar_new_content')==true) echo 'checked="checked" '; ?> />
+								</td>
+							</tr> 							
+							<?php } ?>
+							
 							<tr valign="center">
 								<th scope="row">
 									<label title="Adds custom text in admin top bar. Default Wordpress heading stays intact." for="agca_custom_site_heading">Custom blog heading</label>
@@ -910,6 +979,8 @@ jQuery('#ag_add_adminmenu').append(buttonsJq);
 									<input title="Hides yellow bar with notifications of new Wordpress release" type="checkbox" name="agca_update_bar" value="true" <?php if (get_option('agca_update_bar')==true) echo 'checked="checked" '; ?> />
 								</td>
 							</tr> 
+							
+							<?php if($wpversion<3.3){ ?>
 							<tr valign="center">
 								<th scope="row">
 									<label for="agca_site_heading">Hide default blog heading</label>
@@ -918,6 +989,8 @@ jQuery('#ag_add_adminmenu').append(buttonsJq);
 									<input type="checkbox" name="agca_site_heading" value="true" <?php if (get_option('agca_site_heading')==true) echo 'checked="checked" '; ?> />
 								</td>
 							</tr>
+							<?php } ?>
+							
 							<tr valign="center">
 								<td colspan="2">
 										<div class="ag_table_heading"><h3 tabindex="0">Elements on Right</h3></div>
@@ -962,9 +1035,15 @@ jQuery('#ag_add_adminmenu').append(buttonsJq);
 								<td><input title="Put 'Exit', for example" type="text" size="47" name="agca_logout" value="<?php echo get_option('agca_logout'); ?>" /></td>
 							</tr> 	
 							<?php if($wpversion >= 3.2){ ?>
+								<?php 
+									$profile_text = 'Remove "Your profile" option from dropdown menu';
+									if($wpversion >= 3.3){
+										$profile_text = 'Remove "Edit My Profile" option from dropdown menu';
+									}
+								?>
 							<tr valign="center">
 								<th scope="row">
-									<label for="agca_remove_your_profile">Remove "Your profile" option from dropdown menu</label>
+									<label for="agca_remove_your_profile"><?php echo $profile_text; ?></label>
 								</th>
 								<td>					
 									<input type="checkbox" name="agca_remove_your_profile" value="true" <?php if (get_option('agca_remove_your_profile')==true) echo 'checked="checked" '; ?> />
