@@ -4,7 +4,7 @@ Plugin Name: AG Custom Admin
 Plugin URI: http://wordpress.org/extend/plugins/ag-custom-admin
 Description: Hide or change items in admin panel. Customize buttons from admin menu. Colorize admin and login page with custom colors.
 Author: Argonius
-Version: 1.2.5.3
+Version: 1.2.5.4
 Author URI: http://wordpress.argonius.com/ag-custom-admin
 
 	Copyright 2011. Argonius (email : info@argonius.com)
@@ -22,9 +22,6 @@ Author URI: http://wordpress.argonius.com/ag-custom-admin
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-require_once('/../../../../FirePHPCore/lib/FirePHPCore/fb.php'); 
-//fb($var);
 
 $agca = new AGCA();
 
@@ -49,7 +46,7 @@ class AGCA{
 	
 		/*Initialize properties*/		
 		$this->colorizer = $this->jsonMenuArray(get_option('ag_colorizer_json'),'colorizer');
-		$this->agca_version = "1.2.5.3";
+		$this->agca_version = "1.2.5.4";
 	}
 	// Add donate and support information
 	function jk_filter_plugin_links($links, $file)
