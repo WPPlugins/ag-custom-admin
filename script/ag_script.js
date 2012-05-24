@@ -312,7 +312,7 @@ jQuery(document).ready(function(){
             var target = jQuery(this).parent().find('button').attr('target');
             //console.log(target);
             editingButtonNow = name;
-            jQuery(this).parent().append('<div id="temporary_button_edit">name:<input type="text" size="47" value="'+name+'" id="ag_add_adminmenu_name_edit" name="ag_add_adminmenu_name_edit" />url:<input type="text" size="47" value="'+url+'" id="ag_add_adminmenu_url_edit" name="ag_add_adminmenu_url_edit" />' + createTargetCombo(target,"edit")+ '<button type="button" id="ag_add_adminmenu_button_edit" name="ag_add_adminmenu_button_edit">Save changes</button></div>');
+            jQuery(this).parent().append('<div id="temporary_button_edit">name:<input type="text" size="47" value="'+name+'" id="ag_add_adminmenu_name_edit" name="ag_add_adminmenu_name_edit" />url:<input type="text" size="47" value="'+url+'" id="ag_add_adminmenu_url_edit" name="ag_add_adminmenu_url_edit" />' + createTargetCombo(target,"edit")+ '<input type="button" id="ag_add_adminmenu_button_edit" name="ag_add_adminmenu_button_edit" value="Save changes" /></div>');
             reloadRemoveButtonEvents();
         }		
     });/*Save editing changes*/
@@ -756,53 +756,55 @@ jQuery(document).ready(function(){
     jQuery(document).ready(function(){
          if(typeof isAGCAPage !== 'undefined'){
                 if(isAGCAPage == true){
+                      var url="http://wordpress.argonius.com/agca/info.php/info?jsoncallback=?";
+                        jQuery.getJSON(
+                            url,{
+                                wp_ver: wpversion,
+                                agca_ver: agca_version,
+                                format: "json"
+                            },
+                            function(json){                                    
+                                jQuery.each(json.posts,function(i,post){						
+                                    jQuery('#agca_news').append('<p><strong>Info: </strong>'+post.news+'</p>');
+                                });
+                                jQuery('#agca_news p').each(function(){						
+                                    jQuery(this).hide();
+                                });
 
+                            });
+                            
+                            setInterval(function() {
+                            if(jQuery('#agca_news p.news_online').size() == 0){
+                                jQuery('#agca_news p:first').addClass('news_online');
+                                jQuery('#agca_news p:first').show();
+                            }else{
+                                var changed = false;
+                                var finish = false;
+                                jQuery('#agca_news p').each(function(){
+                                    if(finish != true){
+                                        if(changed == true){						
+                                            jQuery(this).addClass('news_online');
+                                            jQuery(this).show();
+                                            finish = true;
+                                        }
+                                        else if(jQuery(this).hasClass('news_online')){
+                                            jQuery(this).hide();
+                                            jQuery(this).removeClass('news_online');
+                                            changed = true;								
+                                        };
+                                    }						
+                                });
+                                if(jQuery('#agca_news p.news_online').size() == 0){
+                                    jQuery('#agca_news p:first').addClass('news_online');
+                                    jQuery('#agca_news p:first').show();
+                                }
+                            }
+                        }, 5000);
                 }
          }
-        var url="http://wordpress.argonius.com/agca/news.php/news?jsoncallback=?";
-        jQuery.getJSON(
-            url,{
-                wp_ver: wpversion,
-                agca_ver: agca_version,
-                format: "json"
-            },
-            function(json){                                    
-                jQuery.each(json.posts,function(i,post){						
-                    jQuery('#agca_news').append('<p><strong>Info: </strong>'+post.news+'</p>');
-                });
-                jQuery('#agca_news p').each(function(){						
-                    jQuery(this).hide();
-                });
-
-            });
+      
     });    
-    setInterval(function() {
-        if(jQuery('#agca_news p.news_online').size() == 0){
-            jQuery('#agca_news p:first').addClass('news_online');
-            jQuery('#agca_news p:first').show();
-        }else{
-            var changed = false;
-            var finish = false;
-            jQuery('#agca_news p').each(function(){
-                if(finish != true){
-                    if(changed == true){						
-                        jQuery(this).addClass('news_online');
-                        jQuery(this).show();
-                        finish = true;
-                    }
-                    else if(jQuery(this).hasClass('news_online')){
-                        jQuery(this).hide();
-                        jQuery(this).removeClass('news_online');
-                        changed = true;								
-                    };
-                }						
-            });
-            if(jQuery('#agca_news p.news_online').size() == 0){
-                jQuery('#agca_news p:first').addClass('news_online');
-                jQuery('#agca_news p:first').show();
-            }
-        }
-    }, 5000);
+    
 
 });
 /*A J A X*/
