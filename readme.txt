@@ -3,8 +3,8 @@ Contributors: argonius
 Donate link: http://agca.argonius.com/ag-custom-admin/support-for-future-development
 Tags: admin, customize, hide, change admin
 Requires at least: 3.0
-Tested up to: 3.5.1
-Stable tag: 1.2.7.2
+Tested up to: 3.6
+Stable tag: 1.2.7.3
  
 Hide or change items in admin panel. Customize buttons from admin menu. Colorize admin and login page with custom colors.
 
@@ -112,6 +112,11 @@ Try clearing browser's cache. If that does not work, go to browser's console and
 4. Default WP grey colors can be refreshed with any colors that you like! There are a lot of Colorizer option which can be use to style text, background, login, widgets, admin menu, top bar, footer and many more!
 
 == Changelog ==
+
+= 1.2.7.3 =
+* Fixed single quote character escaping on several settings
+* Added option for removing AGCA JS warning message
+* Fixed "Illegal string offset" server error
 
 = 1.2.7.2 =
 * Escaping characters (like single quote) in footer text
@@ -285,6 +290,8 @@ Try clearing browser's cache. If that does not work, go to browser's console and
 
 == Upgrade Notice ==
 
+= 1.2.7.3 =
+Bug fixes.
 
 = 1.2.7.2 =
 Bug fixes. Preparation for 3.6 WordPress
