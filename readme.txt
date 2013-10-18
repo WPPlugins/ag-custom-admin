@@ -4,7 +4,7 @@ Donate link: http://agca.argonius.com/ag-custom-admin/support-for-future-develop
 Tags: admin, customize, hide, change admin
 Requires at least: 3.0
 Tested up to: 3.6
-Stable tag: 1.2.7.4
+Stable tag: 1.2.7.5
  
 Hide or change items in admin panel. Customize buttons from admin menu. Colorize admin and login page with custom colors.
 
@@ -98,7 +98,7 @@ This is caused by JavaScript error thrown by AGCA or some other plugin. If you w
 Please use 'Reset Settings' button on Admin Menu page to reset menu configuration to defaults. Remember that you should postpone admin menu configuration to the very end of admin page customization, because, any changes made from other plugins to admin menu (e.g adding new button of plugin that is activated, or removing that button when plugin is deactivated) could corrupt admin menu configuration.
 
 = Some errors appear on my page =
-Go to browser's console and see if there are any errors. Try to locate them. If you can't fix error by yourself, post it back to plugin's support page.
+Go to browser's console and see if there are any errors. Try to locate them. If you can't fix error by yourself, post it back to plugin's support page. 
 
 = Plugin does not work =
 Try clearing browser's cache. If that does not work, go to browser's console and see if there are any errors. Try to locate them. If you can't fix error by yourself, post it back to plugin's support page. When trying to locate the problem, the best way is to disable other plugins, because there could be a conflict with them. If there is a conflict with other plugin, it can be found by disabling one by one plugin, until the problem is solved.
@@ -112,6 +112,12 @@ Try clearing browser's cache. If that does not work, go to browser's console and
 4. Default WP grey colors can be refreshed with any colors that you like! There are a lot of Colorizer option which can be use to style text, background, login, widgets, admin menu, top bar, footer and many more!
 
 == Changelog ==
+
+
+= 1.2.7.5 =
+* Better style for close button
+* Removed deprecated jQuery live function
+* Including jQuery migrate plugin on Advanced tab
 
 = 1.2.7.4 =
 * Removing submenu box on mouseover, if all submenu items are hidden (Fixed empty box issue)
@@ -293,6 +299,9 @@ Try clearing browser's cache. If that does not work, go to browser's console and
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.2.7.5 =
+Better style for close button. Removed deprecated jQuery live function.
 
 = 1.2.7.4 =
 Few improvements.
